@@ -108,6 +108,18 @@ export class RestAPIStack extends cdk.Stack {
     }
  );
 
+ const getMovieRolesFn = new lambdanode.NodejsFunction(this, "GetMovieRolesFn", {
+  architecture: lambda.Architecture.ARM_64,
+  runtime: lambda.Runtime.NODEJS_22_X,
+  entry: `${__dirname}/../lambdas/getMovieRoles.ts`,
+  timeout: cdk.Duration.seconds(10),
+  memorySize: 128,
+  environment: {
+    TABLE_NAME: movieAllTable.tableName,
+    REGION: "eu-west-1",
+  },
+});
+
 
 
          new custom.AwsCustomResource(this, "moviesddbInitData", {
@@ -142,6 +154,7 @@ export class RestAPIStack extends cdk.Stack {
     movieAllTable.grantWriteData(deleteMovieFn);
     movieAllTable.grantReadData(getMovieCastMembersFn);
     movieAllTable.grantReadData(getMovieByIdFn);
+    movieAllTable.grantReadData(getMovieRolesFn)
 
 
         // REST API 
@@ -180,6 +193,12 @@ export class RestAPIStack extends cdk.Stack {
 movieCastEndpoint.addMethod(
     "GET",
     new apig.LambdaIntegration(getMovieCastMembersFn, { proxy: true })
+);
+
+const movieRoleEndpoint = specificMovieEndpoint.addResource("role");
+movieRoleEndpoint.addMethod(
+  "GET",
+  new apig.LambdaIntegration(getMovieRolesFn, { proxy: true })
 );
    
         
