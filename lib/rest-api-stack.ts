@@ -6,7 +6,7 @@ import * as custom from "aws-cdk-lib/custom-resources";
 import { Construct } from "constructs";
 // import * as sqs from 'aws-cdk-lib/aws-sqs';
 import { generateBatch } from "../shared/util";
-import { movies, movieCasts } from "../seed/movies";
+import { movies,  actors, movieRoles  } from "../seed/movies";
 
 import * as apig from "aws-cdk-lib/aws-apigateway";
 
@@ -16,24 +16,14 @@ export class RestAPIStack extends cdk.Stack {
     super(scope, id, props);
 
     // Tables 
-    const moviesTable = new dynamodb.Table(this, "MoviesTable", {
-      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
-      partitionKey: { name: "id", type: dynamodb.AttributeType.NUMBER },
-      removalPolicy: cdk.RemovalPolicy.DESTROY,
-      tableName: "Movies",
-    });
+   
 
-        const movieCastsTable = new dynamodb.Table(this, "MovieCastTable", {
+       const movieAllTable = new dynamodb.Table(this, "movieAllTable", {
       billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
-      partitionKey: { name: "movieId", type: dynamodb.AttributeType.NUMBER },
-      sortKey: { name: "actorName", type: dynamodb.AttributeType.STRING },
+      partitionKey: { name: "PK", type: dynamodb.AttributeType.STRING },
+      sortKey: { name: "SK", type: dynamodb.AttributeType.STRING },
       removalPolicy: cdk.RemovalPolicy.DESTROY,
-      tableName: "MovieCast",
-    });
-
-    movieCastsTable.addLocalSecondaryIndex({
-      indexName: "roleIx",
-      sortKey: { name: "roleName", type: dynamodb.AttributeType.STRING },
+      tableName: "MovieAllTable",
     });
 
 
@@ -49,8 +39,8 @@ export class RestAPIStack extends cdk.Stack {
         timeout: cdk.Duration.seconds(10),
         memorySize: 128,
         environment: {
-          TABLE_NAME: moviesTable.tableName,
-          CAST_TABLE_NAME: movieCastsTable.tableName,
+          TABLE_NAME: movieAllTable.tableName,
+          CAST_TABLE_NAME: movieAllTable.tableName,
           REGION: 'eu-west-1',
         },
       }
@@ -66,7 +56,7 @@ export class RestAPIStack extends cdk.Stack {
           timeout: cdk.Duration.seconds(10),
           memorySize: 128,
           environment: {
-            TABLE_NAME: moviesTable.tableName,
+            TABLE_NAME: movieAllTable.tableName,
             REGION: 'eu-west-1',
           },
         }
@@ -80,7 +70,7 @@ export class RestAPIStack extends cdk.Stack {
       timeout: cdk.Duration.seconds(10),
       memorySize: 128,
       environment: {
-        TABLE_NAME: moviesTable.tableName,
+        TABLE_NAME: movieAllTable.tableName,
         REGION: "eu-west-1",
       },
     });
@@ -95,13 +85,13 @@ export class RestAPIStack extends cdk.Stack {
     timeout: cdk.Duration.seconds(10),
     memorySize: 128,
     environment: {
-      TABLE_NAME: moviesTable.tableName,
+      TABLE_NAME: movieAllTable.tableName,
       REGION: "eu-west-1",
     },
   }
 );
 
-//  Functions .....
+
     const getMovieCastMembersFn = new lambdanode.NodejsFunction(
       this,
       "GetCastMemberFn",
@@ -112,7 +102,7 @@ export class RestAPIStack extends cdk.Stack {
         timeout: cdk.Duration.seconds(10),
         memorySize: 128,
         environment: {
-          TABLE_NAME: movieCastsTable.tableName,
+          TABLE_NAME: movieAllTable.tableName,
           REGION: "eu-west-1",
         },
     }
@@ -126,14 +116,19 @@ export class RestAPIStack extends cdk.Stack {
         action: "batchWriteItem",
         parameters: {
           RequestItems: {
-            [moviesTable.tableName]: generateBatch(movies),
-            [movieCastsTable.tableName]: generateBatch(movieCasts),  // Added
+            //[moviesTable.tableName]: generateBatch(movies),
+            //[movieCastsTable.tableName]: generateBatch(movieCasts),  // Added
+            [movieAllTable.tableName]: generateBatch([
+              ...movies,
+              ...actors,
+              ...movieRoles,
+            ]),
           },
         },
         physicalResourceId: custom.PhysicalResourceId.of("moviesddbInitData"),
       },
       policy: custom.AwsCustomResourcePolicy.fromSdkCalls({
-        resources: [moviesTable.tableArn, movieCastsTable.tableArn],  // Includes movie cast
+        resources: [movieAllTable.tableArn],  
       }),
     });
 
@@ -141,17 +136,17 @@ export class RestAPIStack extends cdk.Stack {
 
 
         // Permissions 
-        moviesTable.grantReadData(getMovieByIdFn)
-        moviesTable.grantReadData(getAllMoviesFn)
-        moviesTable.grantReadWriteData(newMovieFn)
-        moviesTable.grantWriteData(deleteMovieFn);
-    movieCastsTable.grantReadData(getMovieCastMembersFn);
-    movieCastsTable.grantReadData(getMovieByIdFn);
+    movieAllTable.grantReadData(getMovieByIdFn)
+    movieAllTable.grantReadData(getAllMoviesFn)
+    movieAllTable.grantReadWriteData(newMovieFn)
+    movieAllTable.grantWriteData(deleteMovieFn);
+    movieAllTable.grantReadData(getMovieCastMembersFn);
+    movieAllTable.grantReadData(getMovieByIdFn);
 
 
         // REST API 
     const api = new apig.RestApi(this, "RestAPI", {
-      description: "demo api",
+      description: "Movie, actors and roles api",
       deployOptions: {
         stageName: "dev",
       },
