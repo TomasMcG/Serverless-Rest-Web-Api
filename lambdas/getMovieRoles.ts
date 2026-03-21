@@ -42,6 +42,39 @@ export const handler: APIGatewayProxyHandlerV2 = async (event, context) => {
       },
     };
 
+
+
+
+    
+    if (queryParams?.actor) {
+      const actorId = parseInt(queryParams.actor);
+      const commandOutput = await ddbDocClient.send(
+        new GetCommand({
+          TableName: process.env.TABLE_NAME,
+          Key: {
+            PK: `m#${movieId}`,
+            SK: `a#${actorId}`,
+          },
+        })
+      );
+
+      if (!commandOutput.Item) {
+        return {
+          statusCode: 404,
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ Message: "No role found for that actor in this movie" }),
+        };
+      }
+
+      return {
+        statusCode: 200,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ data: commandOutput.Item }),
+      };
+    }
+
+
+
     const commandOutput = await ddbDocClient.send(new QueryCommand(commandInput));
      let response = {
   roles: commandOutput.Items as Role[],
