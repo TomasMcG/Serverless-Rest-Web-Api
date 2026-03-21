@@ -4,7 +4,7 @@ import {
   DynamoDBDocumentClient,
   GetCommand,
 } from "@aws-sdk/lib-dynamodb";
-
+import { Actor, Role } from "../shared/types";
 
 const ddbDocClient = createDDbDocClient();
 
@@ -14,6 +14,7 @@ export const handler: APIGatewayProxyHandlerV2 = async (event, context) => {
 
     const pathParameters = event?.pathParameters;
     const actorId = pathParameters?.actorId ? parseInt(pathParameters.actorId) : undefined;
+     const queryParams = event?.queryStringParameters;
 
     if (!actorId) {
       return {
@@ -41,9 +42,29 @@ export const handler: APIGatewayProxyHandlerV2 = async (event, context) => {
       };
     }
 
-    const body = {
-  data: commandOutput.Item,
+    const body:{ data: Actor; role?: Role } = {
+  data: commandOutput.Item as Actor,
 };
+
+
+  if (queryParams?.movieId) {
+      const movieId = parseInt(queryParams.movieId);
+
+      const movieRoleOutput = await ddbDocClient.send(
+        new GetCommand({
+          TableName: process.env.TABLE_NAME,
+          Key: {
+            PK: `m#${movieId}`,
+            SK: `a#${actorId}`,
+          },
+        })
+      );
+
+      if (movieRoleOutput.Item) {
+        body.role = movieRoleOutput.Item as Role;
+      }
+    }
+
 
     return {
       statusCode: 200,
