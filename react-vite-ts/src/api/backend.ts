@@ -58,3 +58,17 @@ export const getActor = (actorId: number, movieId?: number, language?: string) =
     .catch(() => false);
 };
 
+
+export const addMovieRole = (role: object, apiKey: string) => {
+  return fetch(`${APIConfig.API.endpoints[0].endpoint}movies/role`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": apiKey,
+    },
+    body: JSON.stringify(role),
+  })
+    .then((res) => res.json())
+    .catch(() => false);
+};
+

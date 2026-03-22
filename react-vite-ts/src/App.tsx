@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getMovieRoles,getActor  } from "./api/backend";
+import { getMovieRoles,getActor, addMovieRole  } from "./api/backend";
 
 
 
@@ -14,6 +14,12 @@ function App() {
   const [language, setLanguage] = useState("");
   const [actorMessage, setActorMessage] = useState("No actor fetched yet");
 
+const [postMovieId, setPostMovieId] = useState("");
+const [postActorId, setPostActorId] = useState("");
+const [postRoleName, setPostRoleName] = useState("");
+const [postRoleDescription, setPostRoleDescription] = useState("");
+const [postMessage, setPostMessage] = useState("No role added yet");
+const [apiKey, setApiKey] = useState("");
 
    const handleGetRoles = () => {
     getMovieRoles(parseInt(movieId), actorId ? parseInt(actorId) : undefined).then((res: any) => {
@@ -35,6 +41,21 @@ function App() {
       }
     });
   };
+
+
+  const handleAddRole = () => {
+  addMovieRole({
+    movieId: parseInt(postMovieId),
+    actorId: parseInt(postActorId),
+    roleName: postRoleName,
+    roleDescription: postRoleDescription,
+  }, apiKey).then((res: any) => {
+    if (res) {
+      setPostMessage(JSON.stringify(res));
+      console.log("Response from App Backend", res);
+    }
+  });
+};
 
   return (
     <main className="flex flex-col items-center justify-center h-screen">
@@ -83,6 +104,43 @@ function App() {
         />
         <button onClick={handleGetActor}>Get Actor</button>
         <p>Actor: {actorMessage}</p>
+
+
+
+        <input
+          style={{ color: "black" }}
+          value={postMovieId}
+          onChange={(e) => setPostMovieId(e.target.value)}
+          placeholder="Movie ID"
+        />
+        <input
+          style={{ color: "black" }}
+          value={postActorId}
+          onChange={(e) => setPostActorId(e.target.value)}
+          placeholder="Actor ID"
+        />
+        <input
+          style={{ color: "black" }}
+          value={postRoleName}
+          onChange={(e) => setPostRoleName(e.target.value)}
+          placeholder="Role Name"
+        />
+        <input
+          style={{ color: "black" }}
+          value={postRoleDescription}
+          onChange={(e) => setPostRoleDescription(e.target.value)}
+          placeholder="Role Description"
+        />
+        <input
+          style={{ color: "black" }}
+          value={apiKey}
+          onChange={(e) => setApiKey(e.target.value)}
+          placeholder="Enter API Key"
+        />
+        <button onClick={handleAddRole}>Add Movie Role</button>
+        <p>Add Role Result: {postMessage}</p>
+
+
       </div>
     </main>
   );
