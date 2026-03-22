@@ -4,24 +4,29 @@ __Name:__ Tomas McGrath
 Number: 20103551
 
 ### Links.
-__Demo:__ A link to your YouTube video demonstration.]
+__Demo:__ [A link to your YouTube video demonstration.]](https://youtu.be/5PKNSNnjghg)
 
 ### Screenshots.
 
-[A screenshot of the App Web API from the API Gateway management console, e.g.
+[A screenshot of the App Web API from the API Gateway management console, 
+<img width="1754" height="611" alt="image" src="https://github.com/user-attachments/assets/d84a9138-9ac6-432d-acee-a8141b554413" />
 
-![][api]
+
+
 
 ]
 
 [A screenshot of your seeded table from DynamoDB, e.g.
+<img width="1866" height="744" alt="image" src="https://github.com/user-attachments/assets/6341a19b-d6b0-4462-9408-f57533c2e221" />
 
-![][db]
+
 ]
 
 [[ A screenshot of your Route53 hosted zone (if relevant), e.g.
+<img width="1661" height="622" alt="image" src="https://github.com/user-attachments/assets/aa954212-6130-4acb-8d1c-66bfe22b9c53" />
 
-![][route53]
+
+
 ]
 
 ### Design features (if required).
