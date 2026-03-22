@@ -21,7 +21,10 @@ export const handler: APIGatewayProxyHandlerV2 = async (event, context) => {
     if (!actorId) {
       return {
         statusCode: 404,
-        headers: { "content-type": "application/json" },
+          headers: {
+  "content-type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+},
         body: JSON.stringify({ Message: "Missing actor Id" }),
       };
     }
@@ -39,7 +42,10 @@ export const handler: APIGatewayProxyHandlerV2 = async (event, context) => {
     if (!commandOutput.Item) {
       return {
         statusCode: 404,
-        headers: { "content-type": "application/json" },
+       headers: {
+  "content-type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+},
         body: JSON.stringify({ Message: "Invalid actor Id" }),
       };
     }
@@ -98,14 +104,20 @@ export const handler: APIGatewayProxyHandlerV2 = async (event, context) => {
 
     return {
       statusCode: 200,
-      headers: { "content-type": "application/json" },
+      headers: {
+  "content-type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+},
       body: JSON.stringify(body),
     };
   } catch (error: any) {
     console.log(JSON.stringify(error));
     return {
       statusCode: 500,
-      headers: { "content-type": "application/json" },
+      headers: {
+  "content-type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+},
       body: JSON.stringify({ error }),
     };
   }

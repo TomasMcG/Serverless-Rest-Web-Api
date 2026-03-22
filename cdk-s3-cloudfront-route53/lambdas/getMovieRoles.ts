@@ -23,8 +23,9 @@ export const handler: APIGatewayProxyHandlerV2 = async (event, context) => {
       return {
         statusCode: 404,
         headers: {
-          "content-type": "application/json",
-        },
+  "content-type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+},
         body: JSON.stringify({ Message: "Missing movie Id" }),
       };
     }
@@ -61,14 +62,20 @@ export const handler: APIGatewayProxyHandlerV2 = async (event, context) => {
       if (!commandOutput.Item) {
         return {
           statusCode: 404,
-          headers: { "content-type": "application/json" },
+          headers: {
+  "content-type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+},
           body: JSON.stringify({ Message: "No role found for that actor in this movie" }),
         };
       }
 
       return {
         statusCode: 200,
-        headers: { "content-type": "application/json" },
+         headers: {
+  "content-type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+},
         body: JSON.stringify({ data: commandOutput.Item }),
       };
     }
@@ -82,14 +89,20 @@ export const handler: APIGatewayProxyHandlerV2 = async (event, context) => {
 
     return {
       statusCode: 200,
-      headers: { "content-type": "application/json" },
+       headers: {
+  "content-type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+},
       body: JSON.stringify(response),
     };
   } catch (error: any) {
     console.log(JSON.stringify(error));
     return {
       statusCode: 500,
-      headers: { "content-type": "application/json" },
+       headers: {
+  "content-type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+},
       body: JSON.stringify({ error }),
     };
   }

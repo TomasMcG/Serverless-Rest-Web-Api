@@ -8,7 +8,7 @@ export const handler: APIGatewayProxyHandlerV2  = async (event, context) => {
         statusCode: 200,
         headers: {
           "content-type": "application/json",
-          "Access-Control-Allow-Origin": "*",
+          "-Allow-Origin": "*",
         },
         body: JSON.stringify( {message: 'Success in contacting to API'}  ),
       };

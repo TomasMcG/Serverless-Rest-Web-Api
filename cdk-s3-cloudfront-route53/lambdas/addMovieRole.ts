@@ -19,7 +19,10 @@ export const handler: APIGatewayProxyHandlerV2 = async (event, context) => {
     if (!body) {
       return {
         statusCode: 500,
-        headers: { "content-type": "application/json" },
+         headers: {
+  "content-type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+},
         body: JSON.stringify({ message: "Missing request body" }),
       };
     }
@@ -27,7 +30,10 @@ export const handler: APIGatewayProxyHandlerV2 = async (event, context) => {
     if (!isValidRolePayload(body)) {
       return {
         statusCode: 500,
-        headers: { "content-type": "application/json" },
+         headers: {
+  "content-type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+},
         body: JSON.stringify({
           message: "Incorrect type. Must match the Role schema",
           schema: schema.definitions["Role"],
@@ -48,14 +54,20 @@ export const handler: APIGatewayProxyHandlerV2 = async (event, context) => {
 
     return {
       statusCode: 201,
-      headers: { "content-type": "application/json" },
+       headers: {
+  "content-type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+},
       body: JSON.stringify({ message: "Role added" }),
     };
   } catch (error: any) {
     console.log(JSON.stringify(error));
     return {
       statusCode: 500,
-      headers: { "content-type": "application/json" },
+       headers: {
+  "content-type": "application/json",
+  "Access-Control-Allow-Origin": "*",
+},
       body: JSON.stringify({ error }),
     };
   }

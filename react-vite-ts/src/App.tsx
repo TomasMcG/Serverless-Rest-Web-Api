@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { getBackendEndpoint } from "./api/backend";
+import { getBackendEndpoint,getMovieRoles  } from "./api/backend";
 
 import CountBtn from "@/components/CountBtn";
 import ReactSVG from "@/assets/react.svg";
 
 function App() {
   const [message, setMessage] = useState("No response from backend API");
+  const [movieId, setMovieId] = useState("");
+  const [rolesMessage, setRolesMessage] = useState("No roles fetched yet");
 
   useEffect(() => {
     getBackendEndpoint().then((res: any) => {
@@ -15,6 +17,15 @@ function App() {
       }
     });
   }, []);
+
+   const handleGetRoles = () => {
+    getMovieRoles(parseInt(movieId)).then((res: any) => {
+      if (res) {
+        setRolesMessage(JSON.stringify(res));
+        console.log("Response from App Backend", res);
+      }
+    });
+  };
 
   return (
     <main className="flex flex-col items-center justify-center h-screen">
@@ -30,6 +41,15 @@ function App() {
         <p>
           Backend API Message: {message}
         </p>
+         <input
+         style={{ color: "black" }}
+          value={movieId}
+          onChange={(e) => setMovieId(e.target.value)}
+          placeholder="Enter Movie ID"
+        />
+        <button onClick={handleGetRoles}>Get Movie Roles</button>
+        <p>
+          Movie Roles: {rolesMessage}</p>
       </div>
     </main>
   );
