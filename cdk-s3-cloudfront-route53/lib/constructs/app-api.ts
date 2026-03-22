@@ -3,12 +3,29 @@ import { Architecture, Runtime } from "aws-cdk-lib/aws-lambda";
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
 import { Construct } from "constructs";
 import * as apig from "aws-cdk-lib/aws-apigateway";
+import { generateBatch } from "../../shared/util";
+import { movies,  actors, movieRoles  } from "../../seed/movies";
+import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
+import * as cdk from "aws-cdk-lib";
+import * as lambdanode from "aws-cdk-lib/aws-lambda-nodejs";
+import * as lambda from "aws-cdk-lib/aws-lambda";
+import * as custom from "aws-cdk-lib/custom-resources";
 
 export class AppAPI extends Construct {
   public readonly apiUrl: string;
 
   constructor(scope: Construct, id: string) {
     super(scope, id);
+
+    //Tables
+     const movieAllTable = new dynamodb.Table(this, "movieAllTable", {
+          billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+          partitionKey: { name: "PK", type: dynamodb.AttributeType.STRING },
+          sortKey: { name: "SK", type: dynamodb.AttributeType.STRING },
+          removalPolicy: cdk.RemovalPolicy.DESTROY,
+          tableName: "MovieAllTable",
+        });
+
 
     // Lambdas
     const demoFn = new NodejsFunction(this, "RESTEndpointFn", {
@@ -19,9 +36,45 @@ export class AppAPI extends Construct {
       memorySize: 128,
     });
 
+    const getMovieRolesFn = new lambdanode.NodejsFunction(this, "GetMovieRolesFn", {
+      architecture: lambda.Architecture.ARM_64,
+      runtime: lambda.Runtime.NODEJS_22_X,
+      entry: `${__dirname}/../../lambdas/getMovieRoles.ts`,
+      timeout: cdk.Duration.seconds(10),
+      memorySize: 128,
+      environment: {
+        TABLE_NAME: movieAllTable.tableName,
+        REGION: "eu-west-1",
+      },
+    });
+
+           new custom.AwsCustomResource(this, "moviesddbInitData", {
+          onCreate: {
+            service: "DynamoDB",
+            action: "batchWriteItem",
+            parameters: {
+              RequestItems: {
+                [movieAllTable.tableName]: generateBatch([
+                  ...movies,
+                  ...actors,
+                  ...movieRoles,
+                ]),
+              },
+            },
+            physicalResourceId: custom.PhysicalResourceId.of("moviesddbInitData"),
+          },
+          policy: custom.AwsCustomResourcePolicy.fromSdkCalls({
+            resources: [movieAllTable.tableArn],  
+          }),
+        });
+
+
+        //Permissions
+        movieAllTable.grantReadData(getMovieRolesFn);
+
     // REST API
-    const api = new apig.RestApi(this, "DemoAPI", {
-      description: "Skeleton Backend",
+    const api = new apig.RestApi(this, "RestAPI", {
+          description: "Movie, actors and roles api",
       endpointTypes: [apig.EndpointType.REGIONAL],
       deployOptions: {
         stageName: "dev",
@@ -39,6 +92,16 @@ export class AppAPI extends Construct {
     todoEndpoint.addMethod(
       "GET",
       new apig.LambdaIntegration(demoFn, { proxy: true }) // AWSIntegration
+    );
+
+
+    const moviesEndpoint = api.root.addResource("movies");
+    const specificMovieEndpoint = moviesEndpoint.addResource("{movieId}");
+        
+    const movieRoleEndpoint = specificMovieEndpoint.addResource("role");
+    movieRoleEndpoint.addMethod(
+      "GET",
+      new apig.LambdaIntegration(getMovieRolesFn, { proxy: true })
     );
 
     this.apiUrl = api.url;
