@@ -1,7 +1,7 @@
 import { marshall } from "@aws-sdk/util-dynamodb";
-import { Movie, MovieCast } from "./types";
+import { Movie, Actor, Role } from "./types";
 
-type Entity = Movie | MovieCast;  // NEW
+type Entity = (Movie | Actor | Role) & { PK: string; SK: string };  // NEW
 export const generateItem = (entity: Entity) => {
   return {
     PutRequest: {
