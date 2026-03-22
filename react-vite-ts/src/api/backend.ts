@@ -27,8 +27,12 @@ export const getBackendEndpoint = () => {
     } )
 };
 
-export const getMovieRoles = (movieId: number) => {
-  return fetch(`${APIConfig.API.endpoints[0].endpoint}movies/${movieId}/role`)
+export const getMovieRoles = (movieId: number, actorId?: number) => {
+  const url = actorId 
+    ? `${APIConfig.API.endpoints[0].endpoint}movies/${movieId}/role?actor=${actorId}`
+    : `${APIConfig.API.endpoints[0].endpoint}movies/${movieId}/role`;
+    
+  return fetch(url)
     .then((res) => res.json())
     .then((json) => {
       return json;

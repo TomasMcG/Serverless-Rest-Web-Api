@@ -16,7 +16,7 @@ interface FrontendProps {
 }
 
 export class FrontendApp extends Construct {
-  public readonly apiUrl: string;
+  public readonly apiUrl!: string;
 
   constructor(scope: Construct, id: string, props: FrontendProps) {
     super(scope, id);
@@ -60,7 +60,7 @@ export class FrontendApp extends Construct {
 
     new s3deploy.BucketDeployment(this, "DeployWebsite", {
       sources: [
-        s3deploy.Source.asset("./dist"),
+        s3deploy.Source.asset("../react-vite-ts/dist"),
         s3deploy.Source.jsonData("config.json", config),
       ],
       destinationBucket: source,
