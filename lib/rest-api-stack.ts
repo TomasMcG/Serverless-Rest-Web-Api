@@ -9,6 +9,7 @@ import { generateBatch } from "../shared/util";
 import { movies,  actors, movieRoles  } from "../seed/movies";
 
 import * as apig from "aws-cdk-lib/aws-apigateway";
+import * as iam from "aws-cdk-lib/aws-iam";
 
 
 export class RestAPIStack extends cdk.Stack {
@@ -166,6 +167,13 @@ const getActorByIdFn = new lambdanode.NodejsFunction(this, "GetActorByIdFn", {
     movieAllTable.grantReadData(getMovieByIdFn);
     movieAllTable.grantReadData(getMovieRolesFn);
     movieAllTable.grantReadData(getActorByIdFn);
+
+    getActorByIdFn.addToRolePolicy(
+  new iam.PolicyStatement({
+    actions: ["translate:TranslateText"],
+    resources: ["*"],
+  })
+);
 
 
         // REST API 

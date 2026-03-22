@@ -1,5 +1,6 @@
 import { APIGatewayProxyHandlerV2 } from "aws-lambda";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { TranslateClient, TranslateTextCommand } from "@aws-sdk/client-translate";
 import {
   DynamoDBDocumentClient,
   GetCommand,
@@ -7,6 +8,7 @@ import {
 import { Actor, Role } from "../shared/types";
 
 const ddbDocClient = createDDbDocClient();
+const translateClient = new TranslateClient({ region: process.env.REGION }); 
 
 export const handler: APIGatewayProxyHandlerV2 = async (event, context) => {
   try {
@@ -63,6 +65,23 @@ export const handler: APIGatewayProxyHandlerV2 = async (event, context) => {
       if (movieRoleOutput.Item) {
         body.role = movieRoleOutput.Item as Role;
       }
+    }
+
+
+
+   
+    if (queryParams?.language) {
+      const languageCode = queryParams.language;
+
+      const bioTranslation = await translateClient.send(
+        new TranslateTextCommand({
+          Text: body.data.bio,
+          SourceLanguageCode: "en",
+          TargetLanguageCode: languageCode,
+        })
+      );
+      body.data.bio = bioTranslation.TranslatedText!;
+
     }
 
 
