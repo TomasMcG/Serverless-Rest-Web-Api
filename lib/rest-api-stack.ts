@@ -133,6 +133,18 @@ const getActorByIdFn = new lambdanode.NodejsFunction(this, "GetActorByIdFn", {
   },
 });
 
+   const addMovieRoleFn = new lambdanode.NodejsFunction(this, "AddMovieRoleFn", {
+      architecture: lambda.Architecture.ARM_64,
+      runtime: lambda.Runtime.NODEJS_22_X,
+      entry: `${__dirname}/../lambdas/addMovieRole.ts`,
+      timeout: cdk.Duration.seconds(10),
+      memorySize: 128,
+      environment: {
+        TABLE_NAME: movieAllTable.tableName,
+        REGION: "eu-west-1",
+      },
+    });
+
          new custom.AwsCustomResource(this, "moviesddbInitData", {
       onCreate: {
         service: "DynamoDB",
@@ -167,6 +179,7 @@ const getActorByIdFn = new lambdanode.NodejsFunction(this, "GetActorByIdFn", {
     movieAllTable.grantReadData(getMovieByIdFn);
     movieAllTable.grantReadData(getMovieRolesFn);
     movieAllTable.grantReadData(getActorByIdFn);
+    movieAllTable.grantReadWriteData(addMovieRoleFn);
 
     getActorByIdFn.addToRolePolicy(
   new iam.PolicyStatement({
@@ -226,6 +239,12 @@ const specificActorEndpoint = actorsEndpoint.addResource("{actorId}");
 specificActorEndpoint.addMethod(
   "GET",
   new apig.LambdaIntegration(getActorByIdFn, { proxy: true })
+);
+
+const movieRolePostEndpoint = moviesEndpoint.addResource("role");
+movieRolePostEndpoint.addMethod(
+  "POST",
+  new apig.LambdaIntegration(addMovieRoleFn, { proxy: true })
 );
    
         
