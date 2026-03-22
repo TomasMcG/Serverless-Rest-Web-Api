@@ -241,10 +241,15 @@ specificActorEndpoint.addMethod(
   new apig.LambdaIntegration(getActorByIdFn, { proxy: true })
 );
 
+const apiKey = api.addApiKey("MovieApiKey");
+const plan = api.addUsagePlan("MovieUsagePlan", { name: "MoviePlan" });
+plan.addApiKey(apiKey);
+plan.addApiStage({ stage: api.deploymentStage })
+
 const movieRolePostEndpoint = moviesEndpoint.addResource("role");
 movieRolePostEndpoint.addMethod(
   "POST",
-  new apig.LambdaIntegration(addMovieRoleFn, { proxy: true })
+  new apig.LambdaIntegration(addMovieRoleFn, { proxy: true }),{apiKeyRequired: true}
 );
    
         
