@@ -42,4 +42,19 @@ export const getMovieRoles = (movieId: number, actorId?: number) => {
     });
 };
 
+export const getActor = (actorId: number, movieId?: number, language?: string) => {
+  let url = `${APIConfig.API.endpoints[0].endpoint}actors/${actorId}`;
+  
+  if (movieId && language) {
+    url += `?movieId=${movieId}&language=${language}`;
+  } else if (movieId) {
+    url += `?movieId=${movieId}`;
+  } else if (language) {
+    url += `?language=${language}`;
+  }
+
+  return fetch(url)
+    .then((res) => res.json())
+    .catch(() => false);
+};
 
