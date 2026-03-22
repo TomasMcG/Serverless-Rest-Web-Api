@@ -23,7 +23,15 @@ export const actors: (Actor&PartitionKeys)[] = [
     name: "Morgan Freeman",
     dob: "1937-06-01",
     bio: "An American actor, producer, and narrator. In a career spanning six decades,he has received numerous accolades, including an Academy Award and a Golden Globe Award,.",
-  }
+  },
+  {
+  PK: "a#1111",
+  SK: "a#1111",
+  actorId: 1111,
+  name: "Tim Robbins",
+  dob: "1958-10-16",
+  bio: "A famous American actor, director, and screenwriter.",
+}
 ];
 
 
@@ -36,5 +44,13 @@ export const movieRoles: (Role&PartitionKeys)[] = [
     roleName: 'Ellis Boyd "Red" Redding',
     roleDescription:
       "Serves as the film's narrator and emotional anchor. A seasoned inmate serving a life sentence.",
-  }
+  },
+  {
+  PK: "m#1234",
+  SK: "a#1111",
+  movieId: 1234,
+  actorId: 1111,
+  roleName: "Andy Dufresne",
+  roleDescription: "A successful banker who is sentenced to prison"
+}
 ];
