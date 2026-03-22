@@ -61,6 +61,18 @@ export class AppAPI extends Construct {
       },
     });
 
+     const addMovieRoleFn = new lambdanode.NodejsFunction(this, "AddMovieRoleFn", {
+          architecture: lambda.Architecture.ARM_64,
+          runtime: lambda.Runtime.NODEJS_22_X,
+          entry: `${__dirname}/../../lambdas/addMovieRole.ts`,
+          timeout: cdk.Duration.seconds(10),
+          memorySize: 128,
+          environment: {
+            TABLE_NAME: movieAllTable.tableName,
+            REGION: "eu-west-1",
+          },
+        });
+
            new custom.AwsCustomResource(this, "moviesddbInitData", {
           onCreate: {
             service: "DynamoDB",
@@ -84,7 +96,8 @@ export class AppAPI extends Construct {
 
         //Permissions
         movieAllTable.grantReadData(getMovieRolesFn);
-         movieAllTable.grantReadData(getActorByIdFn);
+        movieAllTable.grantReadData(getActorByIdFn);
+        movieAllTable.grantReadWriteData(addMovieRoleFn);
 
 
           getActorByIdFn.addToRolePolicy(
@@ -132,6 +145,18 @@ export class AppAPI extends Construct {
     specificActorEndpoint.addMethod(
       "GET",
       new apig.LambdaIntegration(getActorByIdFn, { proxy: true })
+    );
+
+
+    const apiKey = api.addApiKey("MovieApiKey");
+    const plan = api.addUsagePlan("MovieUsagePlan", { name: "MoviePlan" });
+    plan.addApiKey(apiKey);
+    plan.addApiStage({ stage: api.deploymentStage })
+    
+    const movieRolePostEndpoint = moviesEndpoint.addResource("role");
+    movieRolePostEndpoint.addMethod(
+      "POST",
+      new apig.LambdaIntegration(addMovieRoleFn, { proxy: true }),{apiKeyRequired: true}
     );
 
     this.apiUrl = api.url;
