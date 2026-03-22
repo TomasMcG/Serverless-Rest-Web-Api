@@ -82,6 +82,17 @@ export const handler: APIGatewayProxyHandlerV2 = async (event, context) => {
       );
       body.data.bio = bioTranslation.TranslatedText!;
 
+
+        if (body.role) {
+        const roleTranslation = await translateClient.send(
+          new TranslateTextCommand({
+            Text: body.role.roleDescription,
+            SourceLanguageCode: "en",
+            TargetLanguageCode: languageCode,
+          })
+        );
+        body.role.roleDescription = roleTranslation.TranslatedText!;
+      }
     }
 
 
