@@ -10,6 +10,7 @@ import * as cdk from "aws-cdk-lib";
 import * as lambdanode from "aws-cdk-lib/aws-lambda-nodejs";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as custom from "aws-cdk-lib/custom-resources";
+import * as iam from "aws-cdk-lib/aws-iam";
 
 export class AppAPI extends Construct {
   public readonly apiUrl: string;
@@ -48,6 +49,18 @@ export class AppAPI extends Construct {
       },
     });
 
+    const getActorByIdFn = new lambdanode.NodejsFunction(this, "GetActorByIdFn", {
+      architecture: lambda.Architecture.ARM_64,
+      runtime: lambda.Runtime.NODEJS_22_X,
+      entry: `${__dirname}/../../lambdas/getActorById.ts`,
+      timeout: cdk.Duration.seconds(10),
+      memorySize: 128,
+      environment: {
+        TABLE_NAME: movieAllTable.tableName,
+        REGION: "eu-west-1",
+      },
+    });
+
            new custom.AwsCustomResource(this, "moviesddbInitData", {
           onCreate: {
             service: "DynamoDB",
@@ -71,6 +84,15 @@ export class AppAPI extends Construct {
 
         //Permissions
         movieAllTable.grantReadData(getMovieRolesFn);
+         movieAllTable.grantReadData(getActorByIdFn);
+
+
+          getActorByIdFn.addToRolePolicy(
+           new iam.PolicyStatement({
+             actions: ["translate:TranslateText"],
+             resources: ["*"],
+           })
+         );
 
     // REST API
     const api = new apig.RestApi(this, "RestAPI", {
@@ -102,6 +124,14 @@ export class AppAPI extends Construct {
     movieRoleEndpoint.addMethod(
       "GET",
       new apig.LambdaIntegration(getMovieRolesFn, { proxy: true })
+    );
+
+    
+    const actorsEndpoint = api.root.addResource("actors");
+    const specificActorEndpoint = actorsEndpoint.addResource("{actorId}");
+    specificActorEndpoint.addMethod(
+      "GET",
+      new apig.LambdaIntegration(getActorByIdFn, { proxy: true })
     );
 
     this.apiUrl = api.url;
